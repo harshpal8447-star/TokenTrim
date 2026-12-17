@@ -399,4 +399,35 @@ describe("Deterministic cost engine", () => {
     expect(report.lines[0].levers.batchPricing).toBe(0);
     expect(report.monthlySavings).toBe(0);
   });
+
+  it("triggers the save_report CTA for moderate savings ($50-$1,000/mo) and provides sorted Top-3 alternatives with trade-offs per line", () => {
+    const moderateWorkload: WorkloadLineInput = {
+      id: "moderate-1",
+      name: "Mid-Market RAG Docs",
+      provider: "anthropic",
+      modelId: "anthropic:claude-sonnet-5.5",
+      requestsPerMonth: 50_000,
+      avgInputTokens: 2_000,
+      avgOutputTokens: 300,
+      taskType: "rag_qa",
+      qualityRequirement: "good_enough",
+      repeatedPrefixShare: 0.4,
+      batchShare: 0,
+    };
+
+    const report = optimizeWorkloads([moderateWorkload]);
+    expect(report.monthlySavings).toBeGreaterThanOrEqual(50);
+    expect(report.monthlySavings).toBeLessThanOrEqual(1000);
+    expect(report.ctaMode).toBe("save_report");
+
+    const top3 = report.lines[0].topAlternatives;
+    expect(top3).toHaveLength(3);
+    expect(top3.some((item) => item.isRecommended)).toBe(true);
+    expect(top3[0].monthlyCost).toBeLessThanOrEqual(top3[1].monthlyCost);
+    expect(top3[1].monthlyCost).toBeLessThanOrEqual(top3[2].monthlyCost);
+    for (const item of top3) {
+      expect(item.tradeOff.length).toBeGreaterThan(10);
+      expect(item.qualityLabel.length).toBeGreaterThan(0);
+    }
+  });
 });

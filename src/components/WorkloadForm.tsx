@@ -43,7 +43,13 @@ export interface ExternalWorkloadExtraction {
 interface WorkloadFormProps {
   /** Extracted workloads pushed in from PlainEnglishIntake (Slice 3) */
   extractedIntake?: ExternalWorkloadExtraction | null;
-  /** Optional callback for Slice 4 Results navigation / state lifting */
+  /** Render the lightweight inline preview box (disabled when full ResultsSection is mounted) */
+  showInlinePreview?: boolean;
+  /** Called whenever the user edits inputs after a calculation */
+  onInputsChanged?: () => void;
+  /** Called when user clears/resets the form */
+  onReset?: () => void;
+  /** Callback delivering deterministic report & validated workloads to parent ResultsSection */
   onCalculated?: (
     report: OptimizationReport,
     workloads: WorkloadLineInput[],
@@ -59,6 +65,9 @@ const CTA_MODE_LABELS: Record<OptimizationReport["ctaMode"], string> = {
 
 export function WorkloadForm({
   extractedIntake = null,
+  showInlinePreview = true,
+  onInputsChanged,
+  onReset,
   onCalculated,
 }: WorkloadFormProps) {
   // Deterministic initial state matching SSR to prevent React hydration mismatches
@@ -145,6 +154,7 @@ export function WorkloadForm({
     if (previewReport) {
       setIsPreviewStale(true);
     }
+    onInputsChanged?.();
   }
 
   function handleUpdateLine(index: number, updated: WorkloadLineInput) {
@@ -195,6 +205,7 @@ export function WorkloadForm({
     setValidation(null);
     setPreviewReport(null);
     setIsPreviewStale(false);
+    onInputsChanged?.();
   }
 
   function handleReset() {
@@ -206,6 +217,7 @@ export function WorkloadForm({
     setValidation(null);
     setPreviewReport(null);
     setIsPreviewStale(false);
+    onReset?.();
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -387,8 +399,8 @@ export function WorkloadForm({
         </button>
       </div>
 
-      {/* Deterministic Engine Preview Output (Foundation for Slice 4 Results Page) */}
-      {previewReport ? (
+      {/* Optional lightweight inline preview when WorkloadForm is rendered standalone */}
+      {showInlinePreview && previewReport ? (
         <section
           aria-live="polite"
           aria-label="Deterministic savings calculation preview"

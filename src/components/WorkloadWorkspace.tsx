@@ -5,15 +5,20 @@ import {
   PlainEnglishIntake,
   type ExtractedWorkloadPayload,
 } from "@/components/PlainEnglishIntake";
+import { ResultsSection } from "@/components/ResultsSection";
 import {
   WorkloadForm,
   type ExternalWorkloadExtraction,
 } from "@/components/WorkloadForm";
 import { PRICING_CHECKED_DATE } from "@/lib/models";
+import type { OptimizationReport } from "@/types/workload";
 
 export function WorkloadWorkspace() {
   const [extractedIntake, setExtractedIntake] =
     useState<ExternalWorkloadExtraction | null>(null);
+  const [calculatedReport, setCalculatedReport] =
+    useState<OptimizationReport | null>(null);
+  const [isReportStale, setIsReportStale] = useState(false);
 
   function handleExtracted(payload: ExtractedWorkloadPayload) {
     setExtractedIntake({
@@ -21,6 +26,41 @@ export function WorkloadWorkspace() {
       workloads: payload.workloads,
       summary: payload.summary,
     });
+    if (calculatedReport) {
+      setIsReportStale(true);
+    }
+  }
+
+  function handleCalculated(report: OptimizationReport) {
+    setCalculatedReport(report);
+    setIsReportStale(false);
+
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById("results-section")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  function handleInputsChanged() {
+    if (calculatedReport) {
+      setIsReportStale(true);
+    }
+  }
+
+  function handleReset() {
+    setCalculatedReport(null);
+    setIsReportStale(false);
+  }
+
+  function handleEditInputs() {
+    if (typeof window !== "undefined") {
+      document
+        .getElementById("manual-workload-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   return (
@@ -41,8 +81,22 @@ export function WorkloadWorkspace() {
           </p>
         </div>
 
-        <WorkloadForm extractedIntake={extractedIntake} />
+        <WorkloadForm
+          extractedIntake={extractedIntake}
+          showInlinePreview={false}
+          onInputsChanged={handleInputsChanged}
+          onReset={handleReset}
+          onCalculated={handleCalculated}
+        />
       </section>
+
+      {calculatedReport ? (
+        <ResultsSection
+          report={calculatedReport}
+          isStale={isReportStale}
+          onEditInputs={handleEditInputs}
+        />
+      ) : null}
     </div>
   );
 }
