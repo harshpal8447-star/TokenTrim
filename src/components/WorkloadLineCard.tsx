@@ -195,6 +195,21 @@ export function WorkloadLineCard({
         </div>
       </div>
 
+      {/* AI Extraction Assumptions Banner (Slice 3) */}
+      {line.assumptions || (line.inferredFields && line.inferredFields.length > 0) ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#00F0FF]/25 bg-[#00F0FF]/[0.06] px-3.5 py-2.5 text-xs text-slate-200">
+          <div className="flex items-start gap-2">
+            <span className="mt-0.5 inline-flex shrink-0 rounded border border-[#00F0FF]/40 bg-[#00F0FF]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#00F0FF]">
+              AI Inferred
+            </span>
+            <p className="text-slate-200">
+              {line.assumptions ??
+                "Fields marked Inferred were estimated from your plain-English description. Review and adjust as needed."}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {/* Line Name */}
       <div className="mb-5">
         <label

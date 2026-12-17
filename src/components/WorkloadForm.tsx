@@ -34,7 +34,15 @@ interface ValidationState {
   byLineIndex: Record<number, Record<string, string>>;
 }
 
+export interface ExternalWorkloadExtraction {
+  token: number;
+  workloads: WorkloadLineInput[];
+  summary?: string;
+}
+
 interface WorkloadFormProps {
+  /** Extracted workloads pushed in from PlainEnglishIntake (Slice 3) */
+  extractedIntake?: ExternalWorkloadExtraction | null;
   /** Optional callback for Slice 4 Results navigation / state lifting */
   onCalculated?: (
     report: OptimizationReport,
@@ -49,7 +57,10 @@ const CTA_MODE_LABELS: Record<OptimizationReport["ctaMode"], string> = {
     "Already Efficient (< $50/mo) → Price-Drop Alert CTA",
 };
 
-export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
+export function WorkloadForm({
+  extractedIntake = null,
+  onCalculated,
+}: WorkloadFormProps) {
   // Deterministic initial state matching SSR to prevent React hydration mismatches
   const [workloads, setWorkloads] = useState<WorkloadLineInput[]>(() =>
     cloneWorkloads(DEFAULT_WORKLOAD_LINES),
@@ -58,6 +69,7 @@ export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
   const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "restored">(
     "idle",
   );
+  const [intakeSummary, setIntakeSummary] = useState<string | null>(null);
   const [validation, setValidation] = useState<ValidationState | null>(null);
   const [previewReport, setPreviewReport] = useState<OptimizationReport | null>(
     null,
@@ -66,6 +78,7 @@ export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
 
   const hasMountedRef = useRef(false);
   const skipNextSaveRef = useRef(false);
+  const lastAppliedExtractionTokenRef = useRef<number | null>(null);
 
   // Hydrate persisted workloads strictly on the client after initial mount
   useEffect(() => {
@@ -91,6 +104,25 @@ export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
       setSaveStatus("saved");
     }
   }, [workloads]);
+
+  // Apply AI-extracted workloads for user review without skipping manual editing
+  useEffect(() => {
+    if (
+      !extractedIntake ||
+      extractedIntake.token === lastAppliedExtractionTokenRef.current
+    ) {
+      return;
+    }
+    lastAppliedExtractionTokenRef.current = extractedIntake.token;
+    setWorkloads(cloneWorkloads(extractedIntake.workloads));
+    setIntakeSummary(
+      extractedIntake.summary ??
+        "Workloads populated from your description. Review inferred fields below before calculating savings.",
+    );
+    setValidation(null);
+    setPreviewReport(null);
+    setIsPreviewStale(false);
+  }, [extractedIntake]);
 
   const liveBaselineMonthlySpend = useMemo(() => {
     return workloads.reduce((total, line) => {
@@ -159,6 +191,7 @@ export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
 
   function handleLoadExample() {
     setWorkloads(cloneWorkloads(EXAMPLE_WORKLOAD_LINES));
+    setIntakeSummary(null);
     setValidation(null);
     setPreviewReport(null);
     setIsPreviewStale(false);
@@ -169,6 +202,7 @@ export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
     skipNextSaveRef.current = true;
     setWorkloads(cloneWorkloads(DEFAULT_WORKLOAD_LINES));
     setSaveStatus("idle");
+    setIntakeSummary(null);
     setValidation(null);
     setPreviewReport(null);
     setIsPreviewStale(false);
@@ -206,13 +240,42 @@ export function WorkloadForm({ onCalculated }: WorkloadFormProps) {
     onCalculated?.(report, parsed.data);
   }
 
+  const totalInferredCount = useMemo(
+    () =>
+      workloads.reduce(
+        (count, line) => count + (line.inferredFields?.length ?? 0),
+        0,
+      ),
+    [workloads],
+  );
+
   return (
     <form
+      id="manual-workload-form"
       onSubmit={handleSubmit}
       noValidate
       aria-label="LLM workload cost optimizer form"
       className="space-y-6"
     >
+      {/* AI Extraction Review Banner */}
+      {intakeSummary ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#00F0FF]/35 bg-[#00F0FF]/[0.08] px-4 py-3 text-xs text-slate-100"
+        >
+          <p>
+            <strong className="font-semibold text-[#00F0FF]">
+              Review AI-extracted workloads:
+            </strong>{" "}
+            {intakeSummary}
+            {totalInferredCount > 0
+              ? ` (${totalInferredCount} ${
+                  totalInferredCount === 1 ? "field" : "fields"
+                } marked Inferred — editing any field clears its badge.)`
+              : ""}
+          </p>
+        </div>
+      ) : null}
       {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#11131A]/90 px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap items-center gap-2">

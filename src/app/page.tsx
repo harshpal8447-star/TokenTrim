@@ -1,6 +1,5 @@
 import { Header } from "@/components/Header";
-import { WorkloadForm } from "@/components/WorkloadForm";
-import { PRICING_CHECKED_DATE } from "@/lib/models";
+import { WorkloadWorkspace } from "@/components/WorkloadWorkspace";
 
 export default function HomePage() {
   return (
@@ -45,23 +44,8 @@ export default function HomePage() {
           </p>
         </section>
 
-        {/* Multi-Line Workload Input Section */}
-        <section aria-labelledby="workload-section-title">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              id="workload-section-title"
-              className="text-lg font-bold tracking-tight text-slate-100"
-            >
-              Configure Your LLM Workloads
-            </h2>
-            <p className="text-xs text-slate-400">
-              Pricing verified {PRICING_CHECKED_DATE} · All math runs locally in
-              your browser
-            </p>
-          </div>
-
-          <WorkloadForm />
-        </section>
+        {/* Plain-English Intake + Multi-Line Workload Form */}
+        <WorkloadWorkspace />
       </main>
 
       <footer className="border-t border-slate-800/80 bg-[#09090B]">
@@ -71,8 +55,8 @@ export default function HomePage() {
             — Built for Meterline. Deterministic pricing, zero login required.
           </p>
           <p>
-            No workload data leaves your browser until you explicitly save or
-            share a report.
+            No workload data leaves your browser unless you use optional AI
+            intake or save a report.
           </p>
         </div>
       </footer>
