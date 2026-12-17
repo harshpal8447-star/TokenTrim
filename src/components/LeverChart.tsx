@@ -218,7 +218,7 @@ export function LeverChart({
                     <div className="flex items-baseline gap-2 font-mono">
                       <span
                         className={`text-sm font-bold ${
-                          amount > 0 ? row.textColor : "text-slate-500"
+                          amount > 0 ? row.textColor : "text-slate-400"
                         }`}
                       >
                         {formatUsd(amount)}/mo

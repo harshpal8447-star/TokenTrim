@@ -143,7 +143,7 @@ export function PlainEnglishIntake({ onExtracted }: PlainEnglishIntakeProps) {
             }}
             placeholder={SAMPLE_DESCRIPTION}
             aria-describedby="plain-english-meta"
-            className="w-full resize-y rounded-xl border border-slate-700/80 bg-[#0B0D12] px-3.5 py-3 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 transition-colors hover:border-slate-600 focus:border-[#00F0FF] focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/30"
+            className="w-full resize-y rounded-xl border border-slate-700/80 bg-[#0B0D12] px-3.5 py-3 text-sm leading-relaxed text-slate-100 placeholder:text-slate-400 transition-colors hover:border-slate-600 focus:border-[#00F0FF] focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/30"
           />
 
           <div

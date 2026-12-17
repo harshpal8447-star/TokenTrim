@@ -146,7 +146,7 @@ export function WorkloadLineCard({
   }
 
   const inputBaseClasses =
-    "w-full rounded-lg border border-slate-700/80 bg-[#0B0D12] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors hover:border-slate-600 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40";
+    "w-full rounded-lg border border-slate-700/80 bg-[#0B0D12] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 transition-colors hover:border-slate-600 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40";
 
   return (
     <section

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -23,11 +23,19 @@ function resolveMetadataBase(): URL {
   }
 }
 
+export const viewport: Viewport = {
+  themeColor: "#09090B",
+};
+
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title: "TokenTrim — LLM Cost Optimizer by Meterline",
   description:
     "Calculate how much you can save on OpenAI, Anthropic, Google, Mistral, DeepSeek, and open-weight LLMs with deterministic model downgrade, prompt caching, batching, and routing math.",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   openGraph: {
     title: "TokenTrim — LLM Cost Optimizer by Meterline",
     description:
