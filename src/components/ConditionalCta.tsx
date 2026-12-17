@@ -10,23 +10,21 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatUsd } from "@/lib/format";
+import type { LeadIntent } from "@/lib/supabase";
 import type { OptimizationReport } from "@/types/workload";
 
-export type CtaIntent = "book_call" | "report_email" | "price_drop_alert";
+export type CtaIntent = LeadIntent;
 
 interface ConditionalCtaProps {
   report: OptimizationReport;
-  /** Optional handler hooked up in Slice 5 for lead capture, Resend email, and public share URLs */
+  /** Opens SaveReportModal for lead capture, Resend email, and public share URLs */
   onAction?: (intent: CtaIntent) => void;
 }
 
-const SLICE_5_PREVIEW_MESSAGES: Record<CtaIntent, string> = {
-  book_call:
-    "Meterline call booking & report capture modal will connect to Supabase + Resend in Slice 5.",
-  report_email:
-    "Email delivery & PII-free shareable /report/[id] links will activate in Slice 5.",
-  price_drop_alert:
-    "Stack price-drop alert sign-up will connect to Supabase + Resend in Slice 5.",
+const FALLBACK_MESSAGES: Record<CtaIntent, string> = {
+  book_call: "Open the Meterline optimization review form to continue.",
+  save_report: "Open the save & share report dialog to continue.",
+  price_drop_alert: "Open the price-drop alert form to continue.",
 };
 
 export function ConditionalCta({ report, onAction }: ConditionalCtaProps) {
@@ -38,7 +36,7 @@ export function ConditionalCta({ report, onAction }: ConditionalCtaProps) {
       onAction(intent);
       return;
     }
-    setPendingNotice(SLICE_5_PREVIEW_MESSAGES[intent]);
+    setPendingNotice(FALLBACK_MESSAGES[intent]);
   }
 
   // Case 1: High savings (> $1,000/month) -> Prominent Meterline Book a Call CTA
@@ -88,7 +86,7 @@ export function ConditionalCta({ report, onAction }: ConditionalCtaProps) {
 
             <button
               type="button"
-              onClick={() => trigger("report_email")}
+              onClick={() => trigger("save_report")}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-600/80 bg-slate-900/70 px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-[#00F0FF]/60 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
             >
               <Share2 className="h-4 w-4 text-[#00F0FF]" aria-hidden="true" />
@@ -207,7 +205,7 @@ export function ConditionalCta({ report, onAction }: ConditionalCtaProps) {
         <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
           <button
             type="button"
-            onClick={() => trigger("report_email")}
+            onClick={() => trigger("save_report")}
             className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#2563EB]/25 transition-colors hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#11131A]"
           >
             <Share2 className="h-4 w-4" aria-hidden="true" />

@@ -194,21 +194,43 @@ export function parseLlmIntakeOutput(rawOutput: string): LlmParseResult {
   };
 }
 
-/** Lead capture & report save request schema (Slice 5 — `/api/leads`) */
+function emptyToUndefined(value: unknown): unknown {
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+  return value;
+}
+
+export const LeadIntentSchema = z.enum([
+  "save_report",
+  "book_call",
+  "price_drop_alert",
+]);
+
+/** Lead capture & report save request schema (Slice 5 — `/api/reports`) */
 export const LeadSubmissionSchema = z.object({
   email: z.string().trim().email("Enter a valid work email address").max(254),
-  companyName: z
-    .string()
-    .trim()
-    .min(1, "Company name is required")
-    .max(120, "Company name must be 120 characters or fewer"),
-  role: z
-    .string()
-    .trim()
-    .min(1, "Role is required")
-    .max(100, "Role must be 100 characters or fewer"),
-  monthlySpendBand: MonthlySpendBandSchema,
-  intent: z.enum(["report_email", "book_call", "price_drop_alert"]).default("report_email"),
+  companyName: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .trim()
+      .max(120, "Company name must be 120 characters or fewer")
+      .optional(),
+  ),
+  role: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .trim()
+      .max(100, "Role must be 100 characters or fewer")
+      .optional(),
+  ),
+  monthlySpendBand: z.preprocess(
+    emptyToUndefined,
+    MonthlySpendBandSchema.optional(),
+  ),
+  intent: LeadIntentSchema.default("save_report"),
   workloads: WorkloadListSchema,
 });
 

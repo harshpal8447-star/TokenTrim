@@ -1,24 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import type { CtaIntent } from "@/components/ConditionalCta";
 import {
   PlainEnglishIntake,
   type ExtractedWorkloadPayload,
 } from "@/components/PlainEnglishIntake";
 import { ResultsSection } from "@/components/ResultsSection";
+import { SaveReportModal } from "@/components/SaveReportModal";
 import {
   WorkloadForm,
   type ExternalWorkloadExtraction,
 } from "@/components/WorkloadForm";
 import { PRICING_CHECKED_DATE } from "@/lib/models";
-import type { OptimizationReport } from "@/types/workload";
+import type { OptimizationReport, WorkloadLineInput } from "@/types/workload";
 
 export function WorkloadWorkspace() {
   const [extractedIntake, setExtractedIntake] =
     useState<ExternalWorkloadExtraction | null>(null);
   const [calculatedReport, setCalculatedReport] =
     useState<OptimizationReport | null>(null);
+  const [calculatedWorkloads, setCalculatedWorkloads] = useState<
+    WorkloadLineInput[]
+  >([]);
   const [isReportStale, setIsReportStale] = useState(false);
+  const [modalIntent, setModalIntent] = useState<CtaIntent | null>(null);
 
   function handleExtracted(payload: ExtractedWorkloadPayload) {
     setExtractedIntake({
@@ -31,8 +37,12 @@ export function WorkloadWorkspace() {
     }
   }
 
-  function handleCalculated(report: OptimizationReport) {
+  function handleCalculated(
+    report: OptimizationReport,
+    workloads: WorkloadLineInput[],
+  ) {
     setCalculatedReport(report);
+    setCalculatedWorkloads(workloads);
     setIsReportStale(false);
 
     if (typeof window !== "undefined") {
@@ -52,7 +62,9 @@ export function WorkloadWorkspace() {
 
   function handleReset() {
     setCalculatedReport(null);
+    setCalculatedWorkloads([]);
     setIsReportStale(false);
+    setModalIntent(null);
   }
 
   function handleEditInputs() {
@@ -91,11 +103,22 @@ export function WorkloadWorkspace() {
       </section>
 
       {calculatedReport ? (
-        <ResultsSection
-          report={calculatedReport}
-          isStale={isReportStale}
-          onEditInputs={handleEditInputs}
-        />
+        <>
+          <ResultsSection
+            report={calculatedReport}
+            isStale={isReportStale}
+            onEditInputs={handleEditInputs}
+            onCtaAction={(intent) => setModalIntent(intent)}
+          />
+
+          <SaveReportModal
+            isOpen={modalIntent !== null}
+            intent={modalIntent ?? "save_report"}
+            report={calculatedReport}
+            workloads={calculatedWorkloads}
+            onClose={() => setModalIntent(null)}
+          />
+        </>
       ) : null}
     </div>
   );

@@ -14,10 +14,33 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
+function resolveMetadataBase(): URL {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  try {
+    return new URL(raw && raw.length > 0 ? raw : "http://localhost:3000");
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
   title: "TokenTrim — LLM Cost Optimizer by Meterline",
   description:
     "Calculate how much you can save on OpenAI, Anthropic, Google, Mistral, DeepSeek, and open-weight LLMs with deterministic model downgrade, prompt caching, batching, and routing math.",
+  openGraph: {
+    title: "TokenTrim — LLM Cost Optimizer by Meterline",
+    description:
+      "Cut your LLM bill without cutting quality. Free deterministic cost optimizer across 6 providers and 19 models.",
+    type: "website",
+    siteName: "TokenTrim by Meterline",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TokenTrim — LLM Cost Optimizer by Meterline",
+    description:
+      "Cut your LLM bill without cutting quality. Free deterministic cost optimizer across 6 providers and 19 models.",
+  },
 };
 
 export default function RootLayout({

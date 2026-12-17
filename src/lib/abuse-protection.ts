@@ -193,10 +193,18 @@ function parseConfiguredDailyCap(): number {
   return DailySpendTracker.clampCap(parsed);
 }
 
+export const DEFAULT_REPORT_RATE_LIMIT_MAX = 15;
+export const DEFAULT_REPORT_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
 // Module-level singletons reused across requests on Node.js / Vercel Fluid Compute
 export const intakeRateLimiter = new SlidingWindowRateLimiter(
   DEFAULT_INTAKE_RATE_LIMIT_MAX,
   DEFAULT_INTAKE_RATE_LIMIT_WINDOW_MS,
+);
+
+export const reportSaveRateLimiter = new SlidingWindowRateLimiter(
+  DEFAULT_REPORT_RATE_LIMIT_MAX,
+  DEFAULT_REPORT_RATE_LIMIT_WINDOW_MS,
 );
 
 export const intakeSpendTracker = new DailySpendTracker(
