@@ -48,3 +48,7 @@ create index if not exists idx_leads_created_at
 -- authenticate using SUPABASE_SERVICE_ROLE_KEY and query explicit columns only.
 alter table public.reports enable row level security;
 alter table public.leads enable row level security;
+
+-- Defense-in-depth: revoke direct table privileges from anon/authenticated so
+-- PostgREST rejects unauthorized requests outright while service_role retains full access.
+revoke all on table public.reports, public.leads from anon, authenticated;
